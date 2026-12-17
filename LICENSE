@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-The code in this repository is MIT licensed. The experimental PIV dataset used in
-this study is not covered by this licence. It is by J. Weiss (2019), TU Berlin
-DepositOnce, DOI 10.14279/depositonce-8447, licensed CC BY 4.0, and is not
-distributed here; figures and error metrics derived from it are, with this
-attribution. See data/README.md.
