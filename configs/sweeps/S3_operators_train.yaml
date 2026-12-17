@@ -1,0 +1,49 @@
+# S3a: train the operator generalists queue items 4 and 6).
+#
+# One model per (method, dataset), trained on randomised sensor sets, so it serves every
+# evaluation cell in S3_operators_eval.yaml. Serial, on the GPU, about 25 min each.
+#
+#   python -m src.run_sweep --sweep configs/sweeps/S3_operators_train.yaml \
+#       --device cuda --workers 1 --max-gpu-hours 18.9
+name: S3_operators_train
+priority: 0
+device: cuda
+
+defaults:
+  stage: train
+  p: 32
+  placement: qr
+  placement_seed: 0
+  noise_pct: 1
+  noise_model: gaussian
+  noise_seed: 0
+  dropout_pct: 0
+  dropout_seed: 0
+  moving: false
+  train_seed: 0
+  n_train: null
+  history: 1
+  eval_split: test
+  n_eval: null
+  variant: {}
+
+blocks:
+  # -- P0: one generalist per method per dataset -------------------------------------------
+  - dataset: [kolm_re40, piv_tsb, cyl_re100]
+    method: [deeponet, fno]
+
+  # -- P1: extra seeds on Kolmogorov, and Axis T for fno ------------------------------------
+  - dataset: kolm_re40
+    method: [deeponet, fno]
+    train_seed: [1, 2]
+    priority: 1
+  - dataset: kolm_re40
+    method: fno
+    n_train: [500, 2000]
+    priority: 1
+
+  # -- P1: the specialist FNO, which quantifies the generalist gap --------------------------
+  - dataset: kolm_re40
+    method: fno_spec
+    p: [8, 32]
+    priority: 1

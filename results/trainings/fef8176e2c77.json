@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/sd/fef8176e2c77",
+  "code_version": "0.1.0",
+  "dataset": "cyl_re100",
+  "device": "cpu",
+  "family": "decoder",
+  "method": "sd",
+  "n_params": 3187008,
+  "timestamp": "2026-10-02T01:29:13+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "fef8176e2c77",
+  "train_wall_s": 165.79241950000142
+}

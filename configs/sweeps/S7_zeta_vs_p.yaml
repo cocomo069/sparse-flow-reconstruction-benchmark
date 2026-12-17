@@ -1,0 +1,49 @@
+# S7: does the validation-optimal guidance scale move with the sensor budget?
+#
+# zeta was selected at p = 32 (S5 `stage: select`), but the linear baselines re-tune their ridge
+# by GCV in every cell. If the optimum shifts at small p, the sparse end of the Axis P curves is
+# tilted against diffusion, and the Kolmogorov crossover between 16 and 32 sensors (docs/results.md
+# 6.2) would partly be an artefact of tuning. This sweep measures the curve at p = 4 and p = 8
+# on the validation split, same protocol as the selection stage.
+#
+# These are plain eval cells on `val`, not a `stage: select` block, and write_zeta_selection only
+# reads p = 32 rows, so nothing here can change the operating point the headline cells use.
+#
+#   python -m src.run_sweep --sweep configs/sweeps/S7_zeta_vs_p.yaml --device cuda --workers 1
+#
+# Cost: 2 budgets x 5 zeta x 8 snapshots, about 8 min on Kolmogorov and 20 min on the cylinder.
+name: S7_zeta_vs_p
+priority: 0
+device: cuda
+
+defaults:
+  method: diff_dps
+  placement: qr
+  placement_seed: 0
+  noise_pct: 1
+  noise_model: gaussian
+  noise_seed: 0
+  dropout_pct: 0
+  dropout_seed: 0
+  moving: false
+  train_seed: 0
+  n_train: null
+  history: 1
+  eval_split: val
+  n_eval: 8
+
+blocks:
+  - dataset: [kolm_re40, cyl_re100]
+    p: [4, 8]
+    variant:
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 3.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 10.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 30.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 100.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 300.0}
+  # Kolmogorov only, 2026-10-04: the circular-padding model needs stronger guidance.
+  - dataset: kolm_re40
+    p: [4, 8]
+    variant:
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 1000.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 3000.0}

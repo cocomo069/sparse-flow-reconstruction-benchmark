@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/sd_ens/fcc52e8a87eb",
+  "code_version": "0.1.0",
+  "dataset": "kolm_re40",
+  "device": "cpu",
+  "family": "decoder",
+  "method": "sd_ens",
+  "n_params": 10673280,
+  "timestamp": "2026-10-03T07:38:15+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "fcc52e8a87eb",
+  "train_wall_s": 2277.9530545000016
+}

@@ -1,0 +1,10 @@
+# Gappy POD, ridge regularised, lambda by GCV.
+method: gpod
+family: linear
+trained_per_sensor_set: false
+variant:
+  r: p            # 'p' means rank = sensor count; Axis R overrides with an integer
+  lam: gcv        # 'gcv' or a float
+gcv: {grid_points: 41, log_min: -8.0, log_max: 2.0, max_snapshots: 512}
+axis_r: [8, 16, 32, 64, 128]     #, at p = 32
+per_dataset: {}                  # no dataset-specific hyperparameters

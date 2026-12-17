@@ -1,0 +1,127 @@
+{
+  "reynolds": 100,
+  "generated_at": "2026-10-04T01:15:59.802971+00:00",
+  "resolution_note": "All cases run at dx = 1/16 (half the production dx = 1/32), dt = 0.016, eta = 1e-3, uniformly across the study, because widening the domain at the production dx was not affordable on 2 worker threads with the machine busy (a Re=100 production solve, a GPU diffusion training run, and a CPU sweep all running concurrently). This study is a controlled measurement of the TREND of St and Cd with blockage at fixed (coarser) resolution, not a recomputation of the production absolute numbers: the production St = 0.1745 at dx = 1/32 is confounded with a resolution shift relative to every point measured here and is quoted only for context.",
+  "solver_params": {
+    "dx": 0.0625,
+    "dt": 0.016,
+    "eta": 0.001,
+    "xmin": -8.0,
+    "xmax": 24.0,
+    "body_radius": 0.5,
+    "body_center": [
+      0.0,
+      0.0
+    ],
+    "outflow": "convective",
+    "u_conv": 1.0,
+    "inflow_kick": "0.05 sin(pi t / 5) for t < 5, matches generate_cylinder.build_solver",
+    "t_discard_transient": 140.0,
+    "t_end": 340.0,
+    "record_length_time_units": 200.0,
+    "workers": 2
+  },
+  "literature_St_re100": [
+    0.164,
+    0.167
+  ],
+  "production_St_re100_dx_1_32": 0.1745,
+  "cases": [
+    {
+      "name": "H8",
+      "half_height": 8.0,
+      "blockage": 0.0625,
+      "blockage_percent": 6.25,
+      "grid_ny_nx": [
+        256,
+        512
+      ],
+      "St": 0.1764016474686589,
+      "St_fft": 0.17640568362111692,
+      "St_peak_timing": 0.1764016474686589,
+      "Cd_mean": 1.3545178626627838,
+      "Cd_amplitude": 0.00822396603971487,
+      "Cl_amplitude": 0.31571314433544395,
+      "n_shedding_periods": 34,
+      "periodicity_amplitude_spread": 2.1708674336867122e-08,
+      "record_t_start": 140.00000000000944,
+      "record_t_end": 339.9840000000478,
+      "record_length_time_units": 199.98400000003835,
+      "reused_from": "data/raw/cyl_re100_coarse/ckpt.npz"
+    },
+    {
+      "name": "H16",
+      "half_height": 16.0,
+      "blockage": 0.03125,
+      "blockage_percent": 3.125,
+      "grid_ny_nx": [
+        512,
+        512
+      ],
+      "St": 0.1749520634535513,
+      "St_fft": 0.17496109770930882,
+      "St_peak_timing": 0.1749520634535513,
+      "Cd_mean": 1.3418495689912167,
+      "Cd_amplitude": 0.008143543853192048,
+      "Cl_amplitude": 0.3111541048221478,
+      "n_shedding_periods": 34,
+      "periodicity_amplitude_spread": 1.9455506523134212e-08,
+      "record_t_start": 140.00000000000944,
+      "record_t_end": 339.9840000000478,
+      "record_length_time_units": 199.98400000003835
+    },
+    {
+      "name": "H32",
+      "half_height": 32.0,
+      "blockage": 0.015625,
+      "blockage_percent": 1.5625,
+      "grid_ny_nx": [
+        1024,
+        512
+      ],
+      "St": 0.17481977707526922,
+      "St_fft": 0.17482243447046258,
+      "St_peak_timing": 0.17481977707526922,
+      "Cd_mean": 1.340763364001079,
+      "Cd_amplitude": 0.00813038956262968,
+      "Cl_amplitude": 0.3100316591730802,
+      "n_shedding_periods": 34,
+      "periodicity_amplitude_spread": 1.5581434412189756e-08,
+      "record_t_start": 140.00000000000944,
+      "record_t_end": 339.9840000000478,
+      "record_length_time_units": 199.98400000003835
+    }
+  ],
+  "fit": {
+    "St_vs_blockage": {
+      "slope": 0.035552299833904566,
+      "intercept_at_zero_blockage": 0.17409498506771534,
+      "r_squared": 0.9348833415941726,
+      "n_points": 3,
+      "note": null
+    },
+    "Cd_vs_blockage": {
+      "slope": 0.3094230323126253,
+      "intercept_at_zero_blockage": 1.3344292171652954,
+      "r_squared": 0.9327166503687424,
+      "n_points": 3,
+      "note": null
+    },
+    "St_extrapolated_zero_blockage": 0.17409498506771534,
+    "St_at_widest_case_this_study": 0.1764016474686589,
+    "blockage_at_widest_case_this_study": 0.0625,
+    "St_shift_widest_to_zero_blockage": 0.002306662400943571,
+    "St_shift_widest_to_zero_blockage_percent": 1.3076195341958998,
+    "literature_St_midpoint": 0.1655,
+    "extrapolated_St_lands_in_literature_band": false,
+    "fraction_of_widest_to_literature_gap_explained_by_blockage": 0.21158842345388476
+  },
+  "conclusion": "Blockage explains only PART of the offset. Extrapolating the measured St(blockage) trend (fit over 3 point(s) at fixed dx = 1/16) to zero blockage gives St = 0.1741, a shift of only 1.31% from the widest case measured here, against a 6.18% gap to the literature midpoint 0.1655. That is roughly 21% of the gap accounted for by confinement at this resolution; the remainder is NOT explained by domain width and needs a separate explanation (grid resolution is the leading candidate, since every point in this study is computed at dx = 1/16, coarser than the production dx = 1/32, and verify_cylinder's own grid-independence check treats a 3% St shift between those two resolutions as passing).",
+  "drag_consistency_check": {
+    "Cd_at_widest_case_this_study": 1.3545178626627838,
+    "Cd_extrapolated_zero_blockage": 1.3344292171652954,
+    "Cd_shift_widest_to_zero_blockage_percent": 1.483084575791206,
+    "note": "Confinement is expected to raise both St and Cd; a nonzero same-sign Cd trend with blockage is a consistency check on the whole picture, a Cd trend with the wrong sign or negligible magnitude while St moves strongly would be suspicious."
+  },
+  "status": "complete"
+}

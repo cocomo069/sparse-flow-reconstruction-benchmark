@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/diff_dps/6bbc3766a063",
+  "code_version": "0.1.0",
+  "dataset": "cyl_re200",
+  "device": "cuda",
+  "family": "diffusion",
+  "method": "diff_dps",
+  "n_params": 0,
+  "timestamp": "2026-09-21T13:00:50+00:00",
+  "train_gpu_s": 5747.496937399963,
+  "train_hash": "6bbc3766a063",
+  "train_wall_s": 5747.496937399963
+}

@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/sd_ens/eeaa2be34b70",
+  "code_version": "0.1.0",
+  "dataset": "piv_tsb",
+  "device": "cpu",
+  "family": "decoder",
+  "method": "sd_ens",
+  "n_params": 14943360,
+  "timestamp": "2026-10-02T03:43:58+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "eeaa2be34b70",
+  "train_wall_s": 5999.2244637
+}

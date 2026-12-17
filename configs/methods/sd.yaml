@@ -1,0 +1,16 @@
+# Erichson et al. shallow decoder, trained per sensor set.
+method: sd
+family: decoder
+trained_per_sensor_set: true
+supports_moving_sensors: false     # a specialist: reported as "not applicable", never faked
+variant:
+  kind: field                      # 'field' or 'pod_head'
+  hidden: [64, 128]
+  lr: 0.001
+  lr_min: 0.00001
+  weight_decay: 0.0001
+  batch_size: 64
+  max_epochs: 400
+  patience: 50
+smoke_variant: {max_epochs: 50, patience: 10}
+pod_head_variant: {kind: pod_head, r_head: 32}

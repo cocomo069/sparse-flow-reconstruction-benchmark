@@ -1,0 +1,132 @@
+# S0: the integration gate.
+#
+# Every registered method, on the synthetic fixture, with deliberately tiny settings:
+# shallow decoder 50 epochs, diffusion 300 training steps and 10 sampling steps. Two sensor
+# counts, two noise levels. The whole file must finish end to end on CPU in under about ten
+# minutes. No real-data sweep starts before this is green.
+#
+#   python -m src.run_sweep --sweep configs/sweeps/S0_smoke.yaml --device cpu --workers 4
+#
+# A sweep may name methods under `expect_fail` when they are not wired up yet.
+# Those cells still run and still write a failure record, they are simply reported
+# separately so the gate stays honest about what is and is not integrated. Right now every
+# method is wired, so the list is empty and any failure is a real one.
+name: S0_smoke
+priority: 0
+device: cpu
+
+# S0 writes into its own tree, results/smoke/{rows,runs,failed,trainings}. These cells
+# are tiny models on the synthetic fixture: they are diagnostics, not results, so they must
+# never land in results.csv, and keeping them separate means the gate can be re-run at any
+# time without disturbing a production sweep writing results/rows.
+results_dir: smoke
+
+defaults:
+  dataset: synthetic
+  noise_model: gaussian
+  noise_seed: 0
+  dropout_pct: 0
+  dropout_seed: 0
+  moving: false
+  train_seed: 0
+  n_train: null
+  history: 1
+  eval_split: test
+  n_eval: null
+  placement_seed: 0
+  variant: {}
+
+blocks:
+  # -- 1. train the one artefact that cannot be trained inside fit() -------------------
+  - stage: train
+    method: diff_dps
+    p: 4
+    noise_pct: 0
+    variant:
+      train_variant: smoke
+      train_steps: 300
+      train_batch: 8
+      train_warmup: 50
+      train_val_every: 150
+      train_val_snapshots: 32
+      train_ckpt_every: 150
+      train_sample_every: 1000000
+      train_unet: {in_ch: 2, out_ch: 2, base: 16, mult: [1, 2], n_res: 1,
+                   attn_levels: [], time_dim: 64, groups: 8, dropout: 0.0}
+
+  # -- 2. controls and the linear family, full little grid ------------------------------
+  - method: [mean, voronoi, gpod, bayes]
+    p: [4, 8]
+    placement: qr
+    noise_pct: [0, 5]
+
+  # -- 3. one dropout cell and one moving-sensor cell, so those code paths are covered --
+  - method: [gpod, bayes, voronoi]
+    p: 8
+    placement: qr
+    noise_pct: 1
+    dropout_pct: 25
+    dropout_seed: 0
+  # `gpod` and `bayes` are absent here on purpose: their predict() ignores the per-frame
+  # sensor list, so a moving cell would be silently wrong. The registry marks them
+  # supports_moving=False and such a cell fails loudly instead.
+  - method: [voronoi]
+    p: 8
+    placement: uniform
+    noise_pct: 1
+    moving: true
+    n_eval: 16
+
+  # -- 4. shallow decoder, 50 epochs -----------------------------------------------------
+  - method: sd
+    p: [4, 8]
+    placement: qr
+    noise_pct: [0, 5]
+    variant: {max_epochs: 50, patience: 10, batch_size: 64}
+
+  # -- 5. deep ensemble, three members ---------------------------------------------------
+  - method: sd_ens
+    p: [4, 8]
+    placement: qr
+    noise_pct: 0
+    variant: {M: 3, max_epochs: 40, patience: 10, batch_size: 64}
+
+  # -- 6. operator generalists, 200 training steps --------------------------------------
+  # `variant` is part of GENERALIST_TRAIN_KEYS, so the train block and the eval block must
+  # carry the identical variant dict or they would point at two different artefacts.
+  - stage: train
+    method: [deeponet, fno]
+    p: 8
+    placement: qr
+    noise_pct: 0
+    variant: &op_smoke {max_steps: 200, val_every: 200, batch_size: 8, n_val: 32, val_ps: [4, 8]}
+  - method: [deeponet, fno]
+    p: [4, 8]
+    placement: qr
+    noise_pct: 0
+    variant: *op_smoke
+
+  # -- 7. all three guidance modes, 10 sampling steps, 2 members, 4 snapshots ------------
+  # zeta_phys is set only for diff_phys: leaving it out of the other two keeps their run_id
+  # equal to the one a production sweep would produce for the same cell.
+  - method: [diff_dps, diff_replace]
+    p: [4, 8]
+    placement: qr
+    noise_pct: 0
+    eval_split: test_diff
+    n_eval: 4
+    variant:
+      train_variant: smoke
+      steps: 10
+      n_samples: 2
+  - method: diff_phys
+    p: [4, 8]
+    placement: qr
+    noise_pct: 0
+    eval_split: test_diff
+    n_eval: 4
+    variant:
+      train_variant: smoke
+      steps: 10
+      n_samples: 2
+      zeta_phys: 0.1

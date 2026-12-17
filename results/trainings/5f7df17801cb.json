@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/deeponet/5f7df17801cb",
+  "code_version": "0.1.0",
+  "dataset": "synthetic",
+  "device": "cpu",
+  "family": "operator",
+  "method": "deeponet",
+  "n_params": 0,
+  "timestamp": "2026-09-03T03:34:00+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "5f7df17801cb",
+  "train_wall_s": 490.5661809000012
+}

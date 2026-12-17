@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/fno/c17f65130e7a",
+  "code_version": "0.1.0",
+  "dataset": "kolm_re40",
+  "device": "cuda",
+  "family": "operator",
+  "method": "fno",
+  "n_params": 0,
+  "timestamp": "2026-10-01T23:13:35+00:00",
+  "train_gpu_s": 1200.573388499999,
+  "train_hash": "c17f65130e7a",
+  "train_wall_s": 1200.573388499999
+}

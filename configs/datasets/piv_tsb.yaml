@@ -1,0 +1,17 @@
+# Dataset A: TSB PIV. Weiss (2019), DOI 10.14279/depositonce-8447, CC BY 4.0.
+name: piv_tsb
+role: primary
+grid: {Ny: 44, Nx: 128, Nt: 3580}
+spacing_mm: 1.7377
+dt_s: 0.0011111
+periodic: [false, false]
+wall_row: 0
+u_ref: 25.0
+notes: >
+  Experimental truth, not divergence-free: instantaneous normalised divergence measured at
+  0.52 to 0.56, mean field 0.155. Every divergence number is reported next to that floor.
+  The wall residual is PIV only.
+unet: {base: 32, mult: [1, 2, 4], n_res: 2, attn_levels: [2], time_dim: 128}
+fno_modes: [12, 32]
+diffusion: {train_steps: 36000, batch: 32, sample_steps: 50, n_eval: 48}
+placements: [qr, uniform, random, wall]

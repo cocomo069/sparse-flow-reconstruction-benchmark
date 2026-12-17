@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/sd/a1c30bca1f78",
+  "code_version": "0.1.0",
+  "dataset": "kolm_re40",
+  "device": "cpu",
+  "family": "decoder",
+  "method": "sd",
+  "n_params": 1067328,
+  "timestamp": "2026-10-01T22:40:54+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "a1c30bca1f78",
+  "train_wall_s": 75.69958340000085
+}

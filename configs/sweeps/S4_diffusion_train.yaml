@@ -1,0 +1,59 @@
+# S4: train the unconditional diffusion models queue 2/3/5).
+#
+# One model per dataset, 7.6 h of the 18.9 h ledger. All three guidance modes share it:
+# DiffusionReconstructor.TRAIN_KEYS carries the literal `method=diffusion`, so diff_dps,
+# diff_replace and diff_phys resolve to one train_hash.
+#
+# Run them in the initial queue order, one at a time (the card has 4 GB):
+#
+#   python -m src.run_sweep --sweep configs/sweeps/S4_diffusion_train.yaml \
+#       --device cuda --workers 1 --datasets kolm_re40 --max-gpu-hours 18.9
+#
+# Training checkpoints every 1000 steps, so an interrupted run resumes where it stopped.
+name: S4_diffusion_train
+priority: 0
+device: cuda
+
+defaults:
+  stage: train
+  method: diff_dps
+  p: 32
+  placement: qr
+  placement_seed: 0
+  noise_pct: 1
+  noise_model: gaussian
+  noise_seed: 0
+  dropout_pct: 0
+  dropout_seed: 0
+  moving: false
+  train_seed: 0
+  n_train: null
+  history: 1
+  eval_split: test_diff
+  n_eval: null
+  variant: {train_variant: default}
+
+blocks:
+  # scripts/bench_gpu.py measured 0.4096 s/step on Kolmogorov at batch 32, which puts the
+  # project on compute plan B: 24k steps on Kolmogorov, 28k on PIV, 12k on the cylinder. PIV
+  # also drops to batch 16, because 44 x 128 at batch 32 peaks at 3255 MB on a 4.29 GB card
+  # that already carries about 1.3 GB. Overrides are stated per dataset rather than left to
+  # train_ddpm.PLAN_A_BUDGET, so the budget is visible in the sweep rather than buried in a
+  # module constant. Note it does NOT change the artefact hash: TRAIN_KEYS for the diffusion
+  # family is (dataset, method=diffusion, variant.train_variant, train_seed), so the budget
+  # is recorded in the artefact's own config.json and train_log.csv. A model already trained
+  # under a different budget with train_variant 'default' will be reused, not retrained; give
+  # it a distinct train_variant (for example 'planB') if you need the two side by side.
+  - dataset: kolm_re40
+    variant: {train_variant: default, train_steps: 24000, train_batch: 32}
+  - dataset: piv_tsb
+    variant: {train_variant: default, train_steps: 28000, train_batch: 16}
+  # Raised from 12000: the Re=100 model was still improving on validation when it hit that
+  # ceiling (val 0.00113, 0.00101, 0.00074, 0.00072 at steps 9k to 12k), so the budget was
+  # binding rather than the physics. Early stopping (patience 8 validations) now decides
+  # when to stop, and the budget is only a backstop. train_steps is not part of TRAIN_KEYS,
+  # so raising it resumes the existing artefact rather than retraining from scratch.
+  - dataset: cyl_re100
+    variant: {train_variant: default, train_steps: 24000, train_batch: 16}
+  - dataset: cyl_re200
+    variant: {train_variant: default, train_steps: 24000, train_batch: 16}

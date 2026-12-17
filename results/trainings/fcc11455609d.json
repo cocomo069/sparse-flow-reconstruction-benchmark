@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/sd/fcc11455609d",
+  "code_version": "0.1.0",
+  "dataset": "cyl_re100",
+  "device": "cpu",
+  "family": "decoder",
+  "method": "sd",
+  "n_params": 3180864,
+  "timestamp": "2026-10-01T21:40:28+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "fcc11455609d",
+  "train_wall_s": 1772.9065249999994
+}

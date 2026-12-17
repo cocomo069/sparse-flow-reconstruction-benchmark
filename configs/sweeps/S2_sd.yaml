@@ -1,0 +1,81 @@
+# S2: shallow decoder and the deep ensemble, family `sd` / `sd_ens`).
+#
+# Both are trained per sensor set, so every cell here is also a training. Artefacts are
+# keyed by train_hash, so re-running the sweep retrains nothing.
+#
+#   python -m src.run_sweep --sweep configs/sweeps/S2_sd.yaml --device cpu --workers 4
+#
+# Moving sensors are not applicable to a per-sensor-set specialist and are reported as such
+# in the results rather than being run and quietly mis-scored.
+name: S2_sd
+priority: 0
+device: cpu
+
+defaults:
+  method: sd
+  noise_model: gaussian
+  noise_pct: 1
+  noise_seed: 0
+  dropout_pct: 0
+  dropout_seed: 0
+  moving: false
+  train_seed: 0
+  n_train: null
+  history: 1
+  eval_split: test
+  n_eval: null
+  placement: qr
+  placement_seed: 0
+  variant: {}
+
+blocks:
+  # -- Axis P at QR ----------------------------------------------------------------------
+  - dataset: [piv_tsb, cyl_re100, kolm_re40]
+    p: [2, 4, 8, 16, 32, 64, 128]
+  - dataset: cyl_re200          # secondary dataset gets Axis P only
+    p: [2, 4, 8, 16, 32, 64, 128]
+
+  # -- Axis L: three random draws and the uniform grid at two sensor counts ---------------
+  - dataset: [piv_tsb, cyl_re100, kolm_re40]
+    p: [8, 32]
+    placement: random
+    placement_seed: [0, 1, 2]
+  - dataset: [piv_tsb, cyl_re100, kolm_re40]
+    p: [8, 32]
+    placement: uniform
+  - dataset: piv_tsb
+    p: [8, 32]
+    placement: wall
+
+  # -- Axis N: retrained with matching noise augmentation ---------------------------------
+  - dataset: [piv_tsb, cyl_re100, kolm_re40]
+    p: 32
+    noise_pct: [0, 1, 5, 10]
+
+  # -- Axis D: trained with dropout augmentation ------------------------------------------
+  - dataset: [piv_tsb, cyl_re100, kolm_re40]
+    p: 32
+    dropout_pct: [10, 25]
+
+  # -- three training seeds at the baseline cell ------------------------------------------
+  - dataset: [piv_tsb, cyl_re100, kolm_re40]
+    p: 32
+    train_seed: [0, 1, 2]
+
+  # -- Axis T: training set size (Figure 12) -----------------------------------------------
+  - dataset: [piv_tsb, cyl_re100, kolm_re40]
+    p: [8, 32]
+    n_train: [100, 500]
+    priority: 1
+
+  # -- POD-head variant on PIV -------------------------------------------------------------
+  - dataset: piv_tsb
+    p: [8, 32]
+    variant: {kind: pod_head, r_head: 32}
+    priority: 1
+
+  # -- deep ensemble, 10 members, three sensor counts ---------------------------------------
+  - dataset: [piv_tsb, cyl_re100, kolm_re40]
+    method: sd_ens
+    p: [8, 32, 128]
+    variant: {M: 10}

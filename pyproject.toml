@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sfr"
+version = "0.1.0"
+description = "Sparse flow reconstruction: gappy POD, Bayesian linear estimation, shallow decoders, operator learning and guided diffusion, with physics and calibration audits"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+# Version floors; requirements.txt lists the same set.
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "h5py>=3.11",
+    "matplotlib>=3.9",
+    "pandas>=2.2",
+    "PyYAML>=6.0",
+    "scikit-learn>=1.5",
+    "torch>=2.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools]
+# src/ and data/ are plain top-level module folders run from the repository root, not
+# installed packages. Nothing here is meant to be pip-installed into site-packages; the
+# project runs as `python -m src.<module>` or `python data/<script>.py` from the root.
+packages = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "slow: long-running test, deselect with -m 'not slow'",
+    "real_data: needs a processed real dataset in data/processed, skipped if absent",
+    "gpu: needs CUDA",
+]
+filterwarnings = ["ignore::DeprecationWarning"]

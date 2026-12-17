@@ -1,0 +1,9 @@
+# Analytic Gaussian posterior over POD coefficients.
+method: bayes
+family: linear
+trained_per_sensor_set: false
+variant: {r: 256}
+prior: "Lambda_ii = sigma_i^2 / n_train (the 1/n_train is not optional: forgetting it makes the prior wrong by three orders of magnitude)"
+observation_noise: "R = diag(sigma_meas^2 + sigma_trunc^2), which is what makes the zero-noise case well posed"
+per_dataset:
+  synthetic: {r: 6}

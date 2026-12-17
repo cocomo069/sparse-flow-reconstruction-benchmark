@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/sd/fef0f579a5e4",
+  "code_version": "0.1.0",
+  "dataset": "piv_tsb",
+  "device": "cpu",
+  "family": "decoder",
+  "method": "sd",
+  "n_params": 1463616,
+  "timestamp": "2026-10-01T20:57:26+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "fef0f579a5e4",
+  "train_wall_s": 152.76147949999995
+}

@@ -1,0 +1,35 @@
+{
+  "runs": [
+    {
+      "half_height": 8.0,
+      "blockage": 0.0625,
+      "grid": [
+        256,
+        512
+      ],
+      "St": 0.17640164855725052,
+      "Cd_mean": 1.3545518382250807,
+      "Cl_amplitude": 0.31571314433544395,
+      "source": "coarse production run cyl_re100_coarse"
+    },
+    {
+      "half_height": 16.0,
+      "blockage": 0.03125,
+      "grid": [
+        512,
+        512
+      ],
+      "St": 0.1749520634535513,
+      "Cd_mean": 1.3418492482590498,
+      "Cl_amplitude": 0.3111541048221478,
+      "periods": 34,
+      "periodicity_spread": 1.9454212018893128e-08,
+      "wall_min": 115.61393688519796
+    }
+  ],
+  "comparison": {
+    "St_ratio_narrow_over_wide": 1.0082856130707145,
+    "solid_blockage_factor_1_over_1_minus_D_over_H": 1.0666666666666667,
+    "St_wide_x_solid_blockage_factor": 0.18661553435045472
+  }
+}

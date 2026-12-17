@@ -1,0 +1,47 @@
+# S8: select the physics-guidance strength zeta_phys on validation.
+#
+# S5 priority 1 ran diff_phys at zeta_phys = 1.0 and it matched plain DPS to three decimals on
+# every dataset (docs/results.md): the divergence penalty is far too weak to register, the same
+# scaling problem the data guidance had before its grid was extended. Nothing can be said about
+# physics-guided diffusion until its strength is tuned by the same standard as everything else.
+# Kolmogorov is the only dataset whose truth is exactly divergence-free and periodic, so it is
+# where a physics penalty has the best chance to help; PIV is included because the linear
+# family showed enforcing incompressibility hurts there (docs/results.md).
+#
+#   python -m src.run_sweep --sweep configs/sweeps/S8_zeta_phys.yaml --device cuda --workers 1
+#
+# Cost: 2 datasets x 4 values x 8 validation snapshots, about 12 min.
+name: S8_zeta_phys
+priority: 0
+device: cuda
+
+defaults:
+  method: diff_phys
+  placement: qr
+  placement_seed: 0
+  noise_pct: 1
+  noise_model: gaussian
+  noise_seed: 0
+  dropout_pct: 0
+  dropout_seed: 0
+  moving: false
+  train_seed: 0
+  n_train: null
+  history: 1
+  eval_split: val
+  n_eval: 8
+  p: 32
+
+blocks:
+  - dataset: kolm_re40
+    variant:
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: auto, zeta_phys: 10.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: auto, zeta_phys: 100.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: auto, zeta_phys: 1000.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: auto, zeta_phys: 10000.0}
+  - dataset: piv_tsb
+    variant:
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 10.0, zeta_phys: 10.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 10.0, zeta_phys: 100.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 10.0, zeta_phys: 1000.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 10.0, zeta_phys: 10000.0}

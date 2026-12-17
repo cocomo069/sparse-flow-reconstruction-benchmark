@@ -1,0 +1,16 @@
+# FNO2d on the scattered-sensor grid encoding: an any-mask generalist.
+method: fno
+family: operator
+trained_per_sensor_set: false
+variant: {width: 32, n_layers: 4, activation: gelu, pad_nonperiodic: 8}
+modes_per_dataset:
+  kolm_re40: [16, 16]
+  piv_tsb: [12, 32]
+  cyl_re100: [16, 48]
+  cyl_re200: [16, 48]
+  synthetic: [8, 8]
+train: {optimizer: adamw, lr: 0.001, schedule: cosine, batch: 16, steps: 20000, val_every: 500}
+train_steps_per_dataset: {kolm_re40: 20000, piv_tsb: 20000, cyl_re100: 12000, cyl_re200: 12000}
+specialist:
+  method: fno_spec
+  note: "trained at a fixed sensor set; quantifies the generalist-versus-specialist gap on kolm_re40 at p in {8, 32}"

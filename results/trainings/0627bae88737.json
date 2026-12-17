@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/diff_dps/0627bae88737",
+  "code_version": "0.1.0",
+  "dataset": "synthetic",
+  "device": "cpu",
+  "family": "diffusion",
+  "method": "diff_dps",
+  "n_params": 0,
+  "timestamp": "2026-09-03T03:25:49+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "0627bae88737",
+  "train_wall_s": 1109.5106894999917
+}

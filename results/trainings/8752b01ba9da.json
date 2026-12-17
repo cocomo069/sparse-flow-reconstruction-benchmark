@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/sd/8752b01ba9da",
+  "code_version": "0.1.0",
+  "dataset": "cyl_re100",
+  "device": "cpu",
+  "family": "decoder",
+  "method": "sd",
+  "n_params": 3179840,
+  "timestamp": "2026-09-21T11:53:53+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "8752b01ba9da",
+  "train_wall_s": 1609.394351099967
+}

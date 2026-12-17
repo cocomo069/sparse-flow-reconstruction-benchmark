@@ -1,0 +1,123 @@
+{
+  "sampling_rate_hz": 900.0,
+  "pod_modes_analysed": 12,
+  "modes": {
+    "mode_1": {
+      "dominant_hz": 0.87890625,
+      "band": "breathing",
+      "energy_frac": 0.10318775264758633
+    },
+    "mode_2": {
+      "dominant_hz": 9.66796875,
+      "band": "other",
+      "energy_frac": 0.04368937740501487
+    },
+    "mode_3": {
+      "dominant_hz": 26.3671875,
+      "band": "other",
+      "energy_frac": 0.03036269720059606
+    },
+    "mode_4": {
+      "dominant_hz": 7.03125,
+      "band": "other",
+      "energy_frac": 0.02424729717197871
+    },
+    "mode_5": {
+      "dominant_hz": 28.125,
+      "band": "other",
+      "energy_frac": 0.02245781234120109
+    },
+    "mode_6": {
+      "dominant_hz": 1.7578125,
+      "band": "breathing",
+      "energy_frac": 0.01997752001454492
+    },
+    "mode_7": {
+      "dominant_hz": 49.21875,
+      "band": "shedding",
+      "energy_frac": 0.017507218770800886
+    },
+    "mode_8": {
+      "dominant_hz": 65.91796875,
+      "band": "shedding",
+      "energy_frac": 0.015400053008667425
+    },
+    "mode_9": {
+      "dominant_hz": 17.578125,
+      "band": "other",
+      "energy_frac": 0.01291184214556107
+    },
+    "mode_10": {
+      "dominant_hz": 13.18359375,
+      "band": "other",
+      "energy_frac": 0.012079313014336013
+    },
+    "mode_11": {
+      "dominant_hz": 15.8203125,
+      "band": "other",
+      "energy_frac": 0.01163102352973383
+    },
+    "mode_12": {
+      "dominant_hz": 13.18359375,
+      "band": "other",
+      "energy_frac": 0.010457945171713223
+    }
+  },
+  "breathing_modes_found": [
+    1,
+    6
+  ],
+  "shedding_modes_found": [
+    7,
+    8
+  ],
+  "shedding_mean_hz": 57.568359375,
+  "strouhal_shear_layer": 0.2727738211785379,
+  "projection_error_floor": {
+    "1": {
+      "cumulative_energy": 0.10318775264758633,
+      "min_rel_l2": 0.9470017145456568
+    },
+    "2": {
+      "cumulative_energy": 0.1468771300526012,
+      "min_rel_l2": 0.9236465070292849
+    },
+    "4": {
+      "cumulative_energy": 0.20148712442517597,
+      "min_rel_l2": 0.8935954764740163
+    },
+    "8": {
+      "cumulative_energy": 0.2768297285603903,
+      "min_rel_l2": 0.8503941859159255
+    },
+    "16": {
+      "cumulative_energy": 0.35986276279130985,
+      "min_rel_l2": 0.8000857686577673
+    },
+    "32": {
+      "cumulative_energy": 0.4540608474404275,
+      "min_rel_l2": 0.7388769535988875
+    },
+    "64": {
+      "cumulative_energy": 0.5548703786803968,
+      "min_rel_l2": 0.6671803514190171
+    },
+    "128": {
+      "cumulative_energy": 0.6594447432465648,
+      "min_rel_l2": 0.5835711239887005
+    },
+    "256": {
+      "cumulative_energy": 0.7630913776277888,
+      "min_rel_l2": 0.48673259842773137
+    }
+  },
+  "literature": {
+    "breathing_hz": "about 1.2 Hz",
+    "shedding_hz": "band around 39 to 58 Hz",
+    "note": "reported for this flow by Weiss and co-workers"
+  },
+  "verdict": {
+    "breathing_recovered": true,
+    "shedding_recovered": true
+  }
+}

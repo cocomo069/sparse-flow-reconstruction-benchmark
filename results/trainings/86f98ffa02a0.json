@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/diff_dps/86f98ffa02a0",
+  "code_version": "0.1.0",
+  "dataset": "kolm_re40",
+  "device": "cuda",
+  "family": "diffusion",
+  "method": "diff_dps",
+  "n_params": 0,
+  "timestamp": "2026-10-03T22:16:54+00:00",
+  "train_gpu_s": 7862.464583,
+  "train_hash": "86f98ffa02a0",
+  "train_wall_s": 7862.464583
+}

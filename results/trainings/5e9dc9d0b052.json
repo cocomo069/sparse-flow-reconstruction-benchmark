@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/deeponet/5e9dc9d0b052",
+  "code_version": "0.1.0",
+  "dataset": "kolm_re40",
+  "device": "cuda",
+  "family": "operator",
+  "method": "deeponet",
+  "n_params": 0,
+  "timestamp": "2026-09-21T13:23:33+00:00",
+  "train_gpu_s": 852.0306510999799,
+  "train_hash": "5e9dc9d0b052",
+  "train_wall_s": 852.0306510999799
+}

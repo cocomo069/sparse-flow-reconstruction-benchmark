@@ -1,0 +1,17 @@
+# Dataset B primary: cylinder wake at Re 100.
+name: cyl_re100
+role: primary
+grid: {Ny: 64, Nx: 192, Nt: 3200}
+spacing: 0.0625
+dt: 0.2
+periodic: [false, false]
+wall_row: null
+u_ref: 1.0
+reynolds: 100
+notes: >
+  Mask is 0 inside the cylinder (about 200 pixels). Resampling to the benchmark grid breaks
+  exact discrete divergence-freeness; expect div_truth_norm of 1e-3 to 1e-2.
+unet: {base: 32, mult: [1, 2, 4], n_res: 2, attn_levels: [2], time_dim: 128}
+fno_modes: [16, 48]
+diffusion: {train_steps: 16000, batch: 16, sample_steps: 50, n_eval: 32}
+placements: [qr, uniform, random]

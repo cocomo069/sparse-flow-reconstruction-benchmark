@@ -1,0 +1,91 @@
+# S3b: evaluate the operator generalists: "evaluation: the full controls
+# grid plus Axis M, free").
+#
+# Nothing here trains: the artefacts come from S3_operators_train.yaml, keyed by
+# train_hash, so a missing model is a loud failure rather than a surprise multi-hour job.
+# A generalist is any-mask by construction, so it is the only trained family that can be
+# evaluated on the moving-sensor axis.
+#
+#   python -m src.run_sweep --sweep configs/sweeps/S3_operators_eval.yaml --device cuda --workers 1
+name: S3_operators_eval
+priority: 0
+device: cuda
+
+defaults:
+  method: fno
+  noise_model: gaussian
+  noise_seed: 0
+  dropout_pct: 0
+  dropout_seed: 0
+  moving: false
+  train_seed: 0
+  n_train: null
+  history: 1
+  eval_split: test
+  n_eval: null
+  placement: qr
+  placement_seed: 0
+  variant: {}
+
+blocks:
+  - dataset: [kolm_re40, piv_tsb, cyl_re100]
+    method: [deeponet, fno]
+    p: [2, 4, 8, 16, 32, 64, 128]
+    placement: [qr, uniform]
+    noise_pct: [0, 1, 5, 10]
+    noise_seed: [0, 1, 2]
+
+  - dataset: [kolm_re40, piv_tsb, cyl_re100]
+    method: [deeponet, fno]
+    p: [2, 4, 8, 16, 32, 64, 128]
+    placement: random
+    placement_seed: [0, 1, 2, 3, 4]
+    noise_pct: [0, 1, 5, 10]
+    noise_seed: [0, 1, 2]
+
+  - dataset: piv_tsb
+    method: [deeponet, fno]
+    p: [2, 4, 8, 16, 32, 64, 128]
+    placement: wall
+    noise_pct: [0, 1, 5, 10]
+    noise_seed: [0, 1, 2]
+
+  - dataset: [kolm_re40, piv_tsb, cyl_re100]
+    method: [deeponet, fno]
+    p: [2, 4, 8, 16, 32, 64, 128]
+    placement: qr
+    noise_pct: 1
+    dropout_pct: [10, 25]
+    dropout_seed: [0, 1, 2]
+
+  # -- Axis M, the axis only the generalists and the samplers can take ----------------------
+  - dataset: [kolm_re40, piv_tsb, cyl_re100]
+    method: [deeponet, fno]
+    p: 32
+    noise_pct: 1
+    moving: true
+
+  # -- P1: specialist FNO at the two sensor counts it was trained for -----------------------
+  - dataset: kolm_re40
+    method: fno_spec
+    p: [8, 32]
+    noise_pct: [0, 1, 5, 10]
+    noise_seed: [0, 1, 2]
+    priority: 1
+
+  # -- P1, added 2026-10-04: models that were trained but never evaluated --------------------
+  # S3_operators_train trains FNO at n_train 500 and 2000 and DeepONet/FNO at train seeds 1 and
+  # 2 on Kolmogorov, but no evaluation block existed for them, so Figure 12 had no FNO points and
+  # the operators had no seed spread. Same baseline cell as everything else.
+  - dataset: kolm_re40
+    method: fno
+    p: [8, 32]
+    noise_pct: 1
+    n_train: [500, 2000]
+    priority: 1
+  - dataset: kolm_re40
+    method: [deeponet, fno]
+    p: 32
+    noise_pct: 1
+    train_seed: [1, 2]
+    priority: 1

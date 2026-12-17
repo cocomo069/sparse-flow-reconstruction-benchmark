@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/sd/deab801b1d7d",
+  "code_version": "0.1.0",
+  "dataset": "piv_tsb",
+  "device": "cpu",
+  "family": "decoder",
+  "method": "sd",
+  "n_params": 1463616,
+  "timestamp": "2026-10-01T22:44:23+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "deab801b1d7d",
+  "train_wall_s": 104.50711969999975
+}

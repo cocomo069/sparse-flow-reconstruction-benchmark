@@ -1,0 +1,231 @@
+{
+  "code_version": "0.1.0",
+  "criterion": "min rel_l2_mean of the ensemble mean on the validation split, leray = 0",
+  "datasets": {
+    "cyl_re100": {
+      "best_run_id": "05c77328559f",
+      "bracketed": true,
+      "curve": [
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.9085168540477753,
+          "run_id": "44823896c128",
+          "zeta": 0.03
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.8518819659948349,
+          "run_id": "567e88b8466f",
+          "zeta": 0.1
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.757765918970108,
+          "run_id": "7cc583e20cd6",
+          "zeta": 0.3
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.6347586736083031,
+          "run_id": "9b8a66a03936",
+          "zeta": 1.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.48902014270424843,
+          "run_id": "fe473c7aa806",
+          "zeta": 3.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.2939419988542795,
+          "run_id": "bf5e4b0fb1ee",
+          "zeta": 10.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.20268635544925928,
+          "run_id": "dac1fa58d9d8",
+          "zeta": 30.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.16565853357315063,
+          "run_id": "05c77328559f",
+          "zeta": 100.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.46076449751853943,
+          "run_id": "8805f72b2176",
+          "zeta": 300.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 1.9279069751501083,
+          "run_id": "1ccbe8bdd0f0",
+          "zeta": 1000.0
+        }
+      ],
+      "zeta": 100.0
+    },
+    "kolm_re40": {
+      "best_run_id": "0cb3398d17b0",
+      "bracketed": true,
+      "curve": [
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 1.1198548376560211,
+          "run_id": "1382bafdead0",
+          "zeta": 0.03
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 1.0731169879436493,
+          "run_id": "226e254bc570",
+          "zeta": 0.1
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.9975540861487389,
+          "run_id": "eacd4d333790",
+          "zeta": 0.3
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.8156798556447029,
+          "run_id": "8387c091172f",
+          "zeta": 1.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.411060206592083,
+          "run_id": "acc3416de792",
+          "zeta": 3.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.15355845540761948,
+          "run_id": "49f9530b5493",
+          "zeta": 10.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.12687739729881287,
+          "run_id": "0cb3398d17b0",
+          "zeta": 30.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.26020048931241035,
+          "run_id": "7b019aae9612",
+          "zeta": 100.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.6893822252750397,
+          "run_id": "8f2f7081d475",
+          "zeta": 300.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 2.627890855073929,
+          "run_id": "d8708b40cbbb",
+          "zeta": 1000.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 6.298687160015106,
+          "run_id": "ff3245c69648",
+          "zeta": 3000.0
+        }
+      ],
+      "zeta": 30.0
+    },
+    "piv_tsb": {
+      "best_run_id": "49b77ef7f31f",
+      "bracketed": true,
+      "curve": [
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 1.3561362773180008,
+          "run_id": "7c7641b05d9b",
+          "zeta": 0.03
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 1.367954432964325,
+          "run_id": "99f78f7d1abf",
+          "zeta": 0.1
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 1.3822600096464157,
+          "run_id": "55fa49066861",
+          "zeta": 0.3
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 1.3245636522769928,
+          "run_id": "5d20431b09ea",
+          "zeta": 1.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 1.1547489538788795,
+          "run_id": "b9ea0048b4b4",
+          "zeta": 3.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 0.960770808160305,
+          "run_id": "49b77ef7f31f",
+          "zeta": 10.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 1.0123182460665703,
+          "run_id": "5e1e3b748e4a",
+          "zeta": 30.0
+        },
+        {
+          "n_test": 8,
+          "p": 32,
+          "rel_l2_mean": 1.1366975456476212,
+          "run_id": "41114b480765",
+          "zeta": 100.0
+        }
+      ],
+      "zeta": 10.0
+    }
+  },
+  "generated": "2026-10-04T00:59:59+00:00"
+}

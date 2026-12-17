@@ -1,0 +1,42 @@
+# Raw and processed data: large, regenerable or externally licensed
+data/raw/
+data/processed/
+models/
+results/rows/
+results/runs/
+results/failed/
+results/smoke/
+scripts/figures/_cache/
+*.mat
+*.h5
+*.npz
+*.pt
+*.ckpt
+*.pkl
+
+# Figure outputs other than PNG
+figures/*.pdf
+figures/*_caption.txt
+results/tables/*.tex
+results/tables/*_notes.txt
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+venv/
+
+# Logs
+*.log
+
+# OS and editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.vscode/
+.idea/

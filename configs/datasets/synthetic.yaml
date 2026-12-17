@@ -1,0 +1,15 @@
+# Synthetic fixture. Exactly rank 6, divergence-free by construction,
+# written by src.datasets.make_synthetic_dataset. Used by every unit test and by S0.
+name: synthetic
+role: fixture
+grid: {Ny: 16, Nx: 24, Nt: 960}
+periodic: [true, true]
+wall_row: null
+u_ref: 1.0
+exact_rank: 6
+notes: >
+  Only ever used for correctness, never for a reported number. Its POD basis has exactly six
+  modes, so the ten-mode POD coefficient metric reports None for modes 7 to 10.
+unet: {base: 16, mult: [1, 2], n_res: 1, attn_levels: [], time_dim: 64}
+fno_modes: [8, 8]
+diffusion: {train_steps: 2000, batch: 16, sample_steps: 50, n_eval: 32}

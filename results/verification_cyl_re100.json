@@ -1,0 +1,165 @@
+{
+  "dataset": "cyl_re100",
+  "reynolds": 100,
+  "solver": {
+    "grid": [
+      512,
+      1024
+    ],
+    "dx": 0.03125,
+    "dt": 0.008,
+    "eta": 0.001,
+    "domain": [
+      -8.0,
+      24.0,
+      -8.0,
+      8.0
+    ],
+    "blockage": 0.0625,
+    "t_start_discarded": 150.0,
+    "n_snapshots": 3200,
+    "snapshot_dt": 0.2,
+    "wall_s": 12335.178386211395,
+    "max_cfl": 0.5227158066146655,
+    "pressure_scheme": "rotational"
+  },
+  "max_discrete_divergence_mac": 7.105427357601002e-15,
+  "forces": {
+    "record_t_start": 150.00799999999947,
+    "record_t_end": 790.0000000008597,
+    "record_length_time_units": 639.9920000008602,
+    "record_n_samples": 80000,
+    "n_shedding_periods": 110,
+    "St_fft": 0.1744801341435608,
+    "St_peak_timing": 0.1744823566966746,
+    "St": 0.1744823566966746,
+    "Cd_mean": 1.3754154388817876,
+    "Cd_amplitude": 0.008859391609740475,
+    "Cl_mean": -0.000793349613976824,
+    "Cl_amplitude": 0.3289244462646831,
+    "periodicity_amplitude_spread": 2.4848581693842856e-09,
+    "windows": {
+      "St": [
+        0.158,
+        0.175
+      ],
+      "Cd": [
+        1.28,
+        1.45
+      ],
+      "Cl_amp": [
+        0.25,
+        0.4
+      ]
+    },
+    "reference": {
+      "St": "0.164 to 0.166",
+      "Cd": "1.33 to 1.35",
+      "Cl_amp": "0.33"
+    },
+    "pass_St": true,
+    "pass_Cd": true,
+    "pass_Cl_amp": true,
+    "pass_periodicity": true
+  },
+  "fields": {
+    "div_truth_norm_mean": 0.002863409138787159,
+    "div_truth_norm_std": 0.0004016793051698775,
+    "div_total_field_norm_mean": 0.02005335319033772,
+    "div_mean_field_norm": 0.025521831647714762,
+    "n_snapshots_sampled": 200,
+    "recirculation_x_reattach": 1.8758115768432617,
+    "recirculation_length_from_base_D": 1.3758115768432617,
+    "recirculation_length_from_centre_D": 1.8758115768432617,
+    "u_min_centreline": -0.17845723032951355
+  },
+  "penalisation": {
+    "max_u_on_penalised_faces_over_Uinf": 0.013279154505277618,
+    "max_v_on_penalised_faces_over_Uinf": 0.011830563997382039,
+    "max_speed_body_core_over_Uinf": 0.009996869180126457,
+    "rms_speed_body_core_over_Uinf": 0.001648304306808026,
+    "max_speed_interface_ring_over_Uinf": 0.1979330070788388,
+    "n_body_cells": 812,
+    "n_core_cells": 756,
+    "note": "volume penalisation is a soft no-slip; the core value is the honest interior error, the interface ring value mixes a penalised face with a fluid face and is a staircase artefact of the sharp mask"
+  },
+  "taylor_green": {
+    "sizes": [
+      32,
+      64,
+      128
+    ],
+    "nu": 0.01,
+    "t_end": 1.0,
+    "periodic": {
+      "linf_error": [
+        6.259636593730633e-05,
+        1.5720631028504073e-05,
+        3.934636382485479e-06
+      ],
+      "ratios": [
+        3.981797284333491,
+        3.995446974079336
+      ],
+      "orders": [
+        1.993419774465941,
+        1.9983569077130792
+      ],
+      "fitted_order": 1.9958883410895112
+    },
+    "slipbox": {
+      "linf_error": [
+        6.260150969961131e-05,
+        1.5729985633816668e-05,
+        3.93775820162201e-06
+      ],
+      "ratios": [
+        3.9797563174520145,
+        3.9946550368017255
+      ],
+      "orders": [
+        1.9926800965060099,
+        1.9980709228820246
+      ],
+      "fitted_order": 1.9953755096940158
+    },
+    "pass": true,
+    "criterion": "L_inf(64^2) < 2e-3 and error ratio 32/64 in [3.3, 4.7]"
+  },
+  "projection_divergence": {
+    "max_div_random_field": 3.863576125695545e-14,
+    "max_div_with_body_20_steps": 3.552713678800501e-15,
+    "criterion": "max |div| < 1e-9",
+    "pass": true
+  },
+  "grid_independence": {
+    "coarse_dx": 0.0625,
+    "fine_dx": 0.03125,
+    "coarse_dt": 0.016,
+    "coarse_record_length": 320.0000000001388,
+    "St_coarse": 0.17640164077707657,
+    "St_fine": 0.1744823566966746,
+    "St_shift_percent": 1.0999874811058963,
+    "Cd_coarse": 1.3545408426861216,
+    "Cd_fine": 1.3754154388817876,
+    "Cl_amp_coarse": 0.31571314433544395,
+    "criterion": "St changes by less than 3 percent",
+    "pass": true
+  },
+  "checks": {
+    "taylor_green": true,
+    "projection_divergence": true,
+    "mac_divergence": true,
+    "strouhal": true,
+    "drag": true,
+    "lift_amplitude": true,
+    "periodicity": true,
+    "grid_independence": true
+  },
+  "all_pass": true,
+  "stats": {
+    "div_truth_norm_mean": 0.002863409138787159,
+    "div_truth_norm_std": 0.0004016793051698775,
+    "div_mean_field_norm": 0.025521831647714762
+  }
+}

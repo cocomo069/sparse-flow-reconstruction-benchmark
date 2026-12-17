@@ -1,0 +1,12 @@
+# DeepONet with a DeepSets branch: an any-mask generalist.
+method: deeponet
+family: operator
+trained_per_sensor_set: false      # one model per dataset, trained on randomised sensor sets
+variant: {q: 64, branch_hidden: [128, 128], trunk_fourier_freqs: 16}
+train: {optimizer: adamw, lr: 0.001, schedule: cosine, batch: 16, steps: 20000, val_every: 500}
+train_steps_per_dataset: {kolm_re40: 20000, piv_tsb: 20000, cyl_re100: 12000, cyl_re200: 12000}
+mask_sampler:
+  p: "log-uniform integer in [2, 128]"
+  kind: {qr: 0.4, random: 0.4, uniform: 0.2, wall: 0.1}   # wall only on piv_tsb, renormalised
+  noise_pct: {0: 0.25, 1: 0.35, 5: 0.25, 10: 0.15}
+  dropout: {0: 0.7, 0.1: 0.15, 0.25: 0.15}

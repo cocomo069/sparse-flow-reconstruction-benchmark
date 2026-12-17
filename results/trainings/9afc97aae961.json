@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/deeponet/9afc97aae961",
+  "code_version": "0.1.0",
+  "dataset": "piv_tsb",
+  "device": "cuda",
+  "family": "operator",
+  "method": "deeponet",
+  "n_params": 0,
+  "timestamp": "2026-10-01T20:07:40+00:00",
+  "train_gpu_s": 612.6251367,
+  "train_hash": "9afc97aae961",
+  "train_wall_s": 612.6251367
+}

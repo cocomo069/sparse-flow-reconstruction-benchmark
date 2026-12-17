@@ -1,0 +1,118 @@
+# S6: the cheap ablations that do not belong to any one family sweep,
+# 1.3, 1.4). All CPU, all priority 1, so they fill the gaps while the GPU queue runs.
+#
+#   python -m src.run_sweep --sweep configs/sweeps/S6_ablations.yaml --device cpu --workers 6
+# The gappy POD and Axis T blocks are CPU work. The two diffusion blocks at the bottom are
+# GPU work and must be launched separately:
+#
+#   python -m src.run_sweep --sweep configs/sweeps/S6_ablations.yaml --device cpu --workers 6 #       --only gpod,bayes
+#   python -m src.run_sweep --sweep configs/sweeps/S6_ablations.yaml --device cuda --workers 1 #       --only diff_dps,diff_replace --max-gpu-hours 18.9
+name: S6_ablations
+priority: 1
+device: cpu
+
+defaults:
+  noise_model: gaussian
+  noise_pct: 1
+  noise_seed: 0
+  dropout_pct: 0
+  dropout_seed: 0
+  moving: false
+  train_seed: 0
+  n_train: null
+  history: 1
+  eval_split: test
+  n_eval: null
+  placement: qr
+  placement_seed: 0
+  variant: {}
+
+blocks:
+  # -- Axis R: POD rank for gappy POD at the baseline sensor count -------------------------
+  # r is set explicitly, so these cells are not the r = p baseline and get their own run_id.
+  - dataset: [piv_tsb, cyl_re100, cyl_re200, kolm_re40]
+    method: gpod
+    p: 32
+    variant: {r: 8, lam: gcv}
+  - dataset: [piv_tsb, cyl_re100, cyl_re200, kolm_re40]
+    method: gpod
+    p: 32
+    variant: {r: 16, lam: gcv}
+  - dataset: [piv_tsb, cyl_re100, cyl_re200, kolm_re40]
+    method: gpod
+    p: 32
+    variant: {r: 64, lam: gcv}
+  - dataset: [piv_tsb, cyl_re100, cyl_re200, kolm_re40]
+    method: gpod
+    p: 32
+    variant: {r: 128, lam: gcv}
+
+  # -- Axis T: training set size, Figure 12 ------------------------------------------------
+  - dataset: [piv_tsb, cyl_re100, cyl_re200, kolm_re40]
+    method: [gpod, bayes]
+    p: [8, 32]
+    n_train: [100, 500]
+
+  # -- an unregularised gappy POD reference, so the ridge is shown to be doing work ---------
+  - dataset: [piv_tsb, kolm_re40]
+    method: gpod
+    p: [8, 32]
+    variant: {r: p, lam: 0.0}
+    priority: 2
+
+  # -- Axis Z: the guidance-strength response curve, on the test split ----------------------
+  # The initial grid was {0.3, 1, 3}, and an oracle test on a 16-dimensional Gaussian with a
+  # closed-form posterior showed that whole range sits in the saturated regime: 34 %
+  # posterior-mean error at zeta = 1.0 against 6.6 % at zeta = 0.06, with 1.7 % for the
+  # exact conditional score. The grid is therefore extended two decades downward, so the
+  # curve brackets its own minimum and a figure can show where the initial default sat.
+  # S5's `stage: select` blocks pick the operating point on the validation split; this
+  # block is the test-split curve that justifies it. GPU work, see the header.
+  - dataset: [kolm_re40, piv_tsb]
+    method: diff_dps
+    p: 32
+    eval_split: test_diff
+    n_eval: 16
+    noise_pct: 1
+    variant:
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 0.03}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 0.1}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 0.3}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 1.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 3.0}
+      # Extended upward on 2026-10-02 after the validation selection found the real-data
+      # minima at 10 (PIV) and 30 (Kolmogorov), outside the grid above. Without these points
+      # the test-split curve would show only its falling half and bracket nothing.
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 10.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 30.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 100.0}
+
+  # Kolmogorov only, 2026-10-04: the retrained circular-padding model's validation optimum sits
+  # above 100, so its test-split curve needs points beyond the shared grid.
+  - dataset: kolm_re40
+    method: diff_dps
+    p: 32
+    eval_split: test_diff
+    n_eval: 16
+    noise_pct: 1
+    variant:
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 300.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 1000.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 3000.0}
+
+  # -- the hard-replacement target, pinned both ways ------------------------------------------
+  # `replace_target` defaults to 'x0' (replacement inside the Tweedie estimate). The 'xt'
+  # form is the textbook wording and measures 21 % posterior-mean error against
+  # 3.9 % for 'x0' on the oracle problem. It is kept as an explicit ablation because both
+  # forms match the sensor readings exactly at the end of sampling: a data-consistency
+  # check passes either way and cannot detect the difference. That is a useful warning to
+  # report, and it only exists if we actually run the bad variant. GPU work.
+  - dataset: [kolm_re40, piv_tsb]
+    method: diff_replace
+    p: [8, 32]
+    eval_split: test_diff
+    n_eval: 16
+    noise_pct: 1
+    variant:
+      - {train_variant: default, steps: 50, n_samples: 8, replace_target: x0}
+      - {train_variant: default, steps: 50, n_samples: 8, replace_target: xt}

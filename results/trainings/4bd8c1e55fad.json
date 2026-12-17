@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/sd_ens/4bd8c1e55fad",
+  "code_version": "0.1.0",
+  "dataset": "cyl_re100",
+  "device": "cpu",
+  "family": "decoder",
+  "method": "sd_ens",
+  "n_params": 32115840,
+  "timestamp": "2026-10-03T19:01:44+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "4bd8c1e55fad",
+  "train_wall_s": 672.3076483
+}

@@ -1,0 +1,9 @@
+# Deep ensemble of shallow decoders.
+method: sd_ens
+family: decoder
+trained_per_sensor_set: true
+variant: {M: 10, kind: field, hidden: [64, 128], max_epochs: 400, patience: 50}
+smoke_variant: {M: 3, max_epochs: 40, patience: 10}
+member_seed_rule: "train_seed of member m is base_seed * 100 + m"
+sensor_counts: [8, 32, 128]        #
+uncertainty: "PICP and the reliability curve use the Gaussian fit N(mean, std) of the members"

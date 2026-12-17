@@ -1,0 +1,217 @@
+# S5: guided diffusion evaluation, diffusion family).
+#
+# Three stages, in this order, and the order matters:
+#
+#   1. `stage: select` tunes the guidance strength zeta on the **validation** split.
+#   2. Priority 0 is Axis P with soft DPS on all three datasets: every headline diffusion
+#      figure, and it reads the zeta the selection stage chose (`zeta: auto`).
+#   3. Priority 1 is the rest, listed in the initial order so that `--max-gpu-hours`
+#      truncates it from the cheap end of the value curve, not the middle.
+#
+#   python -m src.run_sweep --sweep configs/sweeps/S5_diffusion_eval.yaml \
+#       --device cuda --workers 1 --priority 0 --max-gpu-hours 18.9
+#
+# Why the selection stage exists. Gappy POD gets a GCV-tuned ridge; the shallow decoder
+# gets early stopping on the validation split. So the guided sampler gets a
+# validation-tuned guidance scale. Either every method is tuned by the same standard or the
+# comparison is not controlled, and that is the central methodological point of this benchmark, so it
+# has to be true of our own generative method too. It is not a formality: an oracle test on
+# a 16-dimensional Gaussian with a closed-form posterior measured the initial default
+# zeta = 1.0 at 34 % posterior-mean error against 6.6 % at zeta = 0.06 and 1.7 % for the
+# exact conditional score. Shipping zeta = 1.0 unexamined would report a diffusion baseline
+# roughly five times worse than it should be, which is the exact failure this benchmark guards
+# against.
+#
+# Cost, at the measured plan-B numbers from scripts/bench_gpu.py on the Quadro P2000
+# (DPS, 50 steps, M = 8): kolm 8.39 s/snapshot, PIV 10.77, cylinder 28.83. The priority 0
+# block is therefore 7 x 32 x 8.39 = 0.52 h on kolm, 7 x 32 x 10.77 = 0.67 h on PIV and
+# 7 x 16 x 28.83 = 0.90 h on the cylinder: about 2.1 h in total. The cylinder is sized at
+# 16 evaluation snapshots precisely because it is 3.4x the cost per snapshot of Kolmogorov.
+#
+# Every cell is evaluated on the `test_diff` prefix so that table T2 compares diffusion and
+# the cheap methods on identical snapshots (collect_results.py --subset test_diff).
+name: S5_diffusion_eval
+priority: 1
+device: cuda
+
+defaults:
+  method: diff_dps
+  placement: qr
+  placement_seed: 0
+  noise_pct: 1
+  noise_model: gaussian
+  noise_seed: 0
+  dropout_pct: 0
+  dropout_seed: 0
+  moving: false
+  train_seed: 0
+  n_train: null
+  history: 1
+  eval_split: test_diff
+  variant: {train_variant: default, steps: 50, n_samples: 8}
+
+blocks:
+  # ====================================================================================
+  # Stage 1: select zeta on the validation split, at the baseline sensor budget.
+  # ====================================================================================
+  # Deliberately cheap: 8 validation snapshots at p = 32 is enough to locate the minimum,
+  # which is all that is needed, not to resolve it finely. The grid brackets the minimum on
+  # both sides, which is what makes the selection defensible. Cost: 5 x 8
+  # snapshots per dataset, about 0.10 h on kolm, 0.12 h on PIV, 0.32 h on the cylinder.
+  # These rows are on the validation split and never enter a headline table.
+  - stage: select
+    priority: 0
+    dataset: [kolm_re40, piv_tsb, cyl_re100]
+    p: 32
+    eval_split: val
+    n_eval: 8
+    variant:
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 0.03}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 0.1}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 0.3}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 1.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 3.0}
+      # Extended on 2026-10-02. The first pass (0.03 to 3.0) put the minimum at 3.0 on all
+      # three datasets with the error still falling steeply, so it bracketed nothing. The
+      # oracle test's small optimum does not transfer: DPS here steps by zeta times the
+      # gradient of the residual *norm*, a unit-length direction, so with only 50 reverse
+      # steps on a field of about 10^4 entries it needs a far larger zeta to close the gap
+      # to the readings than a 16-dimensional Gaussian did. write_zeta_selection now marks
+      # an edge minimum as not bracketed and headline cells refuse to run on it.
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 10.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 30.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 100.0}
+  # The extended grid bracketed Kolmogorov (minimum at 30) and PIV (minimum at 10), but the
+  # cylinder was still falling at 100 (0.203 at 30, 0.166 at 100), so it alone goes further.
+  # 2026-10-04: the retrained circular-padding Kolmogorov model needs much
+  # stronger guidance (0.521 at 30 against 0.184 for the old model), so Kolmogorov goes
+  # further too.
+  - stage: select
+    priority: 0
+    dataset: kolm_re40
+    p: 32
+    eval_split: val
+    n_eval: 8
+    variant:
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 300.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 1000.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 3000.0}
+  - stage: select
+    priority: 0
+    dataset: cyl_re100
+    p: 32
+    eval_split: val
+    n_eval: 8
+    variant:
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 300.0}
+      - {train_variant: default, steps: 50, n_samples: 8, zeta: 1000.0}
+
+  # ====================================================================================
+  # Stage 2 (P0): Axis P with soft DPS at the selected zeta.
+  # ====================================================================================
+  # `zeta: auto` is resolved from results/zeta_selection.json before the config is
+  # hashed, so the run_id and the CSV's zeta column both carry the concrete number the
+  # reported results quote. A cell that runs before the selection stage fails loudly with a
+  # message naming the missing file rather than silently falling back to 1.0.
+  - dataset: kolm_re40
+    p: [2, 4, 8, 16, 32, 64, 128]
+    n_eval: 32
+    priority: 0
+    variant: {train_variant: default, steps: 50, n_samples: 8, zeta: auto}
+  - dataset: piv_tsb
+    p: [2, 4, 8, 16, 32, 64, 128]
+    n_eval: 32
+    priority: 0
+    variant: {train_variant: default, steps: 50, n_samples: 8, zeta: auto}
+  - dataset: cyl_re100
+    p: [2, 4, 8, 16, 32, 64, 128]
+    n_eval: 16
+    priority: 0
+    variant: {train_variant: default, steps: 50, n_samples: 8, zeta: auto}
+
+  # ====================================================================================
+  # Stage 3 (P1), in ledger order.
+  # ====================================================================================
+  # 1. guidance variants. `diff_replace` carries no gradient through the model, so it is
+  #    roughly 3x cheaper. Its `replace_target` default is 'x0' (replacement inside the
+  #    Tweedie estimate): the oracle test measured 3.9 % posterior-mean error there against
+  #    21 % for replacing in x_t. The 'xt' form is pinned as an explicit ablation in
+  #    S6_ablations.yaml, because both forms match the sensor readings exactly at the end
+  #    of sampling, so a data-consistency check passes either way and cannot detect the
+  #    problem. That is worth reporting.
+  - dataset: [kolm_re40, piv_tsb]
+    method: [diff_replace]
+    p: [8, 32, 128]
+    n_eval: 32
+  - dataset: [kolm_re40, piv_tsb]
+    method: [diff_phys]
+    p: [8, 32, 128]
+    n_eval: 32
+    variant: {train_variant: default, steps: 50, n_samples: 8, zeta: auto, zeta_phys: 1.0}
+  - dataset: cyl_re100
+    method: [diff_replace]
+    p: [8, 32]
+    n_eval: 16
+  - dataset: cyl_re100
+    method: [diff_phys]
+    p: [8, 32]
+    n_eval: 16
+    variant: {train_variant: default, steps: 50, n_samples: 8, zeta: auto, zeta_phys: 1.0}
+
+  # 2. Axis N at p = 32
+  - dataset: [kolm_re40, piv_tsb]
+    p: 32
+    noise_pct: [0, 1, 5, 10]
+    n_eval: 32
+    variant: {train_variant: default, steps: 50, n_samples: 8, zeta: auto}
+  - dataset: cyl_re100
+    p: 32
+    noise_pct: [0, 10]
+    n_eval: 16
+    variant: {train_variant: default, steps: 50, n_samples: 8, zeta: auto}
+
+  # 3. Axis D at p = 32
+  - dataset: [kolm_re40, piv_tsb]
+    p: 32
+    dropout_pct: [10, 25]
+    n_eval: 32
+    variant: {train_variant: default, steps: 50, n_samples: 8, zeta: auto}
+
+  # 4. Axis S: sampling steps (0.2x and 5x the baseline cost). The cylinder is left out of
+  #    the 250-step cell: at 28.83 s per snapshot for 50 steps it would cost 1.3 h alone.
+  - dataset: [kolm_re40, piv_tsb, cyl_re100]
+    p: 32
+    n_eval: 16
+    variant: {train_variant: default, steps: 10, n_samples: 8, zeta: auto}
+  - dataset: [kolm_re40, piv_tsb]
+    p: 32
+    n_eval: 16
+    variant: {train_variant: default, steps: 250, n_samples: 8, zeta: auto}
+
+  # 5. Axis Z lives in S6_ablations.yaml, on the test split and over the full grid, so a
+  #    figure can show the response curve next to the validation-selected point.
+
+  # 6. Axis L: three random draws at two sensor counts
+  - dataset: [kolm_re40, piv_tsb]
+    p: [8, 32]
+    placement: random
+    placement_seed: [0, 1, 2]
+    n_eval: 32
+    variant: {train_variant: default, steps: 50, n_samples: 8, zeta: auto}
+
+  # 7. Axis M: moving sensors
+  - dataset: [kolm_re40, piv_tsb]
+    p: 32
+    moving: true
+    n_eval: 32
+    variant: {train_variant: default, steps: 50, n_samples: 8, zeta: auto}
+
+  # 8. two extra sample seeds at the baseline cell, for the Figure 3 band
+  - dataset: [kolm_re40, piv_tsb]
+    p: 32
+    n_eval: 32
+    variant: {train_variant: default, steps: 50, n_samples: 8, zeta: auto, sample_seed: 1}
+  - dataset: [kolm_re40, piv_tsb]
+    p: 32
+    n_eval: 32
+    variant: {train_variant: default, steps: 50, n_samples: 8, zeta: auto, sample_seed: 2}

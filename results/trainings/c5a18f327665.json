@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/fno/c5a18f327665",
+  "code_version": "0.1.0",
+  "dataset": "piv_tsb",
+  "device": "cuda",
+  "family": "operator",
+  "method": "fno",
+  "n_params": 0,
+  "timestamp": "2026-10-01T20:45:27+00:00",
+  "train_gpu_s": 2266.6246259,
+  "train_hash": "c5a18f327665",
+  "train_wall_s": 2266.6246259
+}

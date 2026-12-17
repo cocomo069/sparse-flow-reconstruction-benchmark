@@ -1,0 +1,57 @@
+# One unconditional DDPM per dataset, three guidance modes at evaluation.
+family: diffusion
+methods: [diff_dps, diff_replace, diff_phys]
+shared_artefact: "TRAIN_KEYS carry the literal method=diffusion, so all three guidance modes read one model"
+train:
+  variant_key: train_variant       # part of the train hash; 'default' in production
+  optimizer: adamw
+  lr: 0.0002
+  warmup: 1000
+  ema: {decay: 0.999, decay_late: 0.9995, switch_step: 10000}
+  schedule: {T: 1000, kind: cosine}
+  steps_per_dataset: {kolm_re40: 32000, piv_tsb: 36000, cyl_re100: 16000, synthetic: 2000}
+  # PIV drops from the initial 32 to 16: bench_gpu measured the 44 x 128 grid peaking at
+  # 3255 MB at batch 32 on a 4.29 GB card that already carries about 1.3 GB of other
+  # processes, which is too close to the ceiling to discover three hours into a run.
+  batch_per_dataset: {kolm_re40: 32, piv_tsb: 16, cyl_re100: 16, synthetic: 16}
+  augmentation: {kolm_re40: roll, cyl_re100: yflip, piv_tsb: none}
+  checkpoint_every: 1000
+sample:
+  steps: 50
+  eta: 1.0
+  n_samples: 8
+  clamp: 5.0
+  # zeta is NOT a fixed constant any more. It is selected per dataset on the validation
+  # split by the `stage: select` blocks of S5_diffusion_eval.yaml, exactly as gappy POD's
+  # ridge is selected by GCV and the decoder's stopping point by validation error. An
+  # oracle test on a 16-dimensional Gaussian with a closed-form posterior put the initial
+  # default of 1.0 at 34 % posterior-mean error against 6.6 % at 0.06, so the default sits
+  # in the saturated regime and using it unexamined would understate diffusion by about 5x.
+  zeta: auto
+  zeta_selection_grid: [0.03, 0.1, 0.3, 1.0, 3.0]
+  zeta_selection_split: val
+  zeta_phys: 0.0       # diff_phys uses a nonzero value
+  # Hard replacement happens inside the Tweedie estimate x0_hat, not in x_t: 3.9 % against
+  # 21 % posterior-mean error on the same oracle problem. 'xt' is kept as a pinned ablation
+  # in S6 because both forms satisfy the sensor readings exactly at the end of sampling, so
+  # no data-consistency check can tell them apart.
+  replace_target: x0
+  replace_noise: fresh
+  guidance_by_method: {diff_dps: dps, diff_replace: replace, diff_phys: dps_phys}
+smoke_variant:
+  train_variant: smoke
+  train_steps: 300
+  train_batch: 8
+  steps: 10
+  n_samples: 2
+eval_split: test_diff
+# Sized against the measured compute-plan-B cost per snapshot (DPS, 50 steps, M = 8): kolm 8.39 s,
+# PIV 10.77 s, cylinder 28.83 s. The cylinder is 3.4x Kolmogorov per snapshot, so it gets
+# half the snapshots to keep Axis P near 2 h across the three datasets.
+n_eval_per_dataset: {kolm_re40: 32, piv_tsb: 32, cyl_re100: 16}
+measured_gpu_cost:
+  source: scripts/bench_gpu.py on the Quadro P2000, fp32 only
+  train_s_per_step: {kolm_re40: 0.4096, piv_tsb: 0.6358, cyl_re100: 0.7611}
+  peak_mb: {kolm_re40: 1911, piv_tsb: 3255, cyl_re100: 3254}
+  dps_s_per_snapshot: {kolm_re40: 8.39, piv_tsb: 10.77, cyl_re100: 28.83}
+  plan: B

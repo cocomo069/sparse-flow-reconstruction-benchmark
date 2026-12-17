@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/sd/be165cc64e92",
+  "code_version": "0.1.0",
+  "dataset": "piv_tsb",
+  "device": "cpu",
+  "family": "decoder",
+  "method": "sd",
+  "n_params": 1494336,
+  "timestamp": "2026-09-21T11:26:29+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "be165cc64e92",
+  "train_wall_s": 421.1198836999247
+}

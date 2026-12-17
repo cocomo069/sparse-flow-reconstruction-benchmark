@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/fno/e265d46dedaa",
+  "code_version": "0.1.0",
+  "dataset": "kolm_re40",
+  "device": "cuda",
+  "family": "operator",
+  "method": "fno",
+  "n_params": 0,
+  "timestamp": "2026-10-01T19:57:28+00:00",
+  "train_gpu_s": 879.2788601999996,
+  "train_hash": "e265d46dedaa",
+  "train_wall_s": 879.2788601999996
+}

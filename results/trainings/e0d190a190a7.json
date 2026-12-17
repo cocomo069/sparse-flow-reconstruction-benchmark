@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/fno/e0d190a190a7",
+  "code_version": "0.1.0",
+  "dataset": "cyl_re100",
+  "device": "cuda",
+  "family": "operator",
+  "method": "fno",
+  "n_params": 0,
+  "timestamp": "2026-10-01T21:40:23+00:00",
+  "train_gpu_s": 2949.9825601000002,
+  "train_hash": "e0d190a190a7",
+  "train_wall_s": 2949.9825601000002
+}

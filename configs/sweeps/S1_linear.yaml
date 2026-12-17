@@ -1,0 +1,80 @@
+# S1: controls and the linear family, the full grid.
+#
+# These cells are seconds of CPU each, so the full factorial is affordable and is kept.
+# Run with 4 to 6 workers alongside the GPU queue:
+#
+#   python -m src.run_sweep --sweep configs/sweeps/S1_linear.yaml --device cpu --workers 6
+#
+# Noise-seed variation collapses automatically at noise_pct 0 with Gaussian noise: those
+# configs are identical, so the expander de-duplicates them by run_id.
+name: S1_linear
+priority: 0
+device: cpu
+
+defaults:
+  noise_model: gaussian
+  dropout_pct: 0
+  dropout_seed: 0
+  moving: false
+  train_seed: 0
+  n_train: null
+  history: 1
+  eval_split: test
+  n_eval: null
+  placement_seed: 0
+  variant: {}
+
+blocks:
+  # -- Axis P x Axis N, structured placements -------------------------------------------
+  - dataset: [piv_tsb, cyl_re100, cyl_re200, kolm_re40]
+    method: [mean, voronoi, gpod, bayes]
+    p: [2, 4, 8, 16, 32, 64, 128]
+    placement: [qr, uniform]
+    noise_pct: [0, 1, 5, 10]
+    noise_seed: [0, 1, 2]
+
+  # -- Axis L: five random draws ---------------------------------------------------------
+  - dataset: [piv_tsb, cyl_re100, cyl_re200, kolm_re40]
+    method: [mean, voronoi, gpod, bayes]
+    p: [2, 4, 8, 16, 32, 64, 128]
+    placement: random
+    placement_seed: [0, 1, 2, 3, 4]
+    noise_pct: [0, 1, 5, 10]
+    noise_seed: [0, 1, 2]
+
+  # -- Axis L: wall-constrained placement, PIV only --------------------------------------
+  - dataset: piv_tsb
+    method: [mean, voronoi, gpod, bayes]
+    p: [2, 4, 8, 16, 32, 64, 128]
+    placement: wall
+    noise_pct: [0, 1, 5, 10]
+    noise_seed: [0, 1, 2]
+
+  # -- Axis N: the outlier model ---------------------------------------------------------
+  - dataset: [piv_tsb, cyl_re100, cyl_re200, kolm_re40]
+    method: [mean, voronoi, gpod, bayes]
+    p: [2, 4, 8, 16, 32, 64, 128]
+    placement: [qr, uniform]
+    noise_pct: 1
+    noise_model: outlier2
+    noise_seed: [0, 1, 2]
+
+  # -- Axis D: dropout at test time, estimator told which ---------------------------------
+  - dataset: [piv_tsb, cyl_re100, cyl_re200, kolm_re40]
+    method: [mean, voronoi, gpod, bayes]
+    p: [2, 4, 8, 16, 32, 64, 128]
+    placement: qr
+    noise_pct: 1
+    dropout_pct: [10, 25]
+    dropout_seed: [0, 1, 2]
+
+  # -- Axis M: moving sensors -------------------------------------------------------------
+  # gpod and bayes are deliberately absent: their predict() ignores the per-frame sensor
+  # list and would score moved readings against the base positions. Add them here only
+  # after GappyPOD/BayesLinear refit Theta per frame.
+  - dataset: [piv_tsb, cyl_re100, cyl_re200, kolm_re40]
+    method: [mean, voronoi]
+    p: 32
+    placement: qr
+    noise_pct: 1
+    moving: true

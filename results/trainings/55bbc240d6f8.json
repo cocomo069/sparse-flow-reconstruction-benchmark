@@ -1,0 +1,13 @@
+{
+  "artefact_dir": "models/sd/55bbc240d6f8",
+  "code_version": "0.1.0",
+  "dataset": "piv_tsb",
+  "device": "cpu",
+  "family": "decoder",
+  "method": "sd",
+  "n_params": 1469760,
+  "timestamp": "2026-10-01T23:19:05+00:00",
+  "train_gpu_s": 0.0,
+  "train_hash": "55bbc240d6f8",
+  "train_wall_s": 163.59902319999856
+}

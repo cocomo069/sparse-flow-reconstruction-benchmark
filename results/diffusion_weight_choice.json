@@ -1,0 +1,30 @@
+{
+  "piv_tsb": {
+    "dataset": "piv_tsb",
+    "step": 10000,
+    "val_model": 0.30128913652151823,
+    "val_ema": 0.30046898405998945,
+    "choose": "ema"
+  },
+  "kolm_re40": {
+    "dataset": "kolm_re40",
+    "step": 2000,
+    "val_model": 0.019110157154500484,
+    "val_ema": 0.07617139630019665,
+    "choose": "model"
+  },
+  "cyl_re100": {
+    "dataset": "cyl_re100",
+    "step": 23000,
+    "val_model": 0.0005374703177949414,
+    "val_ema": 0.0005082041679997928,
+    "choose": "ema"
+  },
+  "cyl_re200": {
+    "dataset": "cyl_re200",
+    "step": 24000,
+    "val_model": 0.00044276976768742315,
+    "val_ema": 0.00039529149944428355,
+    "choose": "ema"
+  }
+}
